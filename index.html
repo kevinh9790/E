@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17271f" />
+    <meta name="description" content="走進森林神殿，學會劍與盾，解開石塊謎題，奪回森林之心。" />
+    <title>爾達大冒險：森林神殿</title>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="爾達大冒險首頁">
+          <span class="brand-mark">✦</span>
+          <span>H Y R U L E <small>FIELD NOTES · 01</small></span>
+        </a>
+        <div class="topbar-right"><span class="status-dot"></span> 第一章　森林神殿</div>
+      </header>
+
+      <section class="game-layout" aria-label="遊戲畫面與狀態">
+        <div class="stage-column">
+          <div class="game-frame">
+            <div class="frame-top"><span>THE FOREST TEMPLE</span><span class="chapter-chip">CHAPTER I</span></div>
+            <div id="game-root" aria-label="森林神殿遊戲畫面"></div>
+            <div class="frame-bottom"><span>海拉魯北境　／　古老林地</span><span>16-BIT EXPEDITION</span></div>
+          </div>
+          <div class="mobile-note">建議使用鍵盤與滑鼠遊玩</div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="eyebrow">ADVENTURER'S JOURNAL <span>01 / 06</span></div>
+          <h1>森林<br /><em>神殿</em></h1>
+          <p class="intro">古老的樹根纏住了神殿。森林之心仍在深處等待著你。</p>
+
+          <div class="panel-rule"></div>
+          <div class="stat-heading"><span>林克的生命</span><span id="health-label">3 / 3</span></div>
+          <div id="health-hearts" class="heart-row" aria-label="目前生命"></div>
+
+          <div id="boss-status" class="boss-status" hidden>
+            <div class="stat-heading"><span>森林守護者</span><span id="boss-label">6 / 6</span></div>
+            <div class="boss-meter"><span id="boss-meter-fill"></span></div>
+          </div>
+
+          <div class="objective-card">
+            <span class="objective-kicker">CURRENT OBJECTIVE</span>
+            <p id="objective-text">循著苔痕，穿過神殿入口。</p>
+          </div>
+
+          <div class="controls">
+            <div class="controls-title">操作記錄 <span>CONTROLS</span></div>
+            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移動</span></div>
+            <div><kbd>滑鼠</kbd><span>面向與瞄準</span></div>
+            <div><kbd>左鍵</kbd><span>揮劍</span><kbd>右鍵</kbd><span>舉盾</span></div>
+            <div><kbd>E</kbd><span>互動／拾取</span></div>
+          </div>
+
+          <div class="journal-foot"><span>✦</span><span id="room-label">神殿入口</span><span class="foot-dash"></span><span>冒險進行中</span></div>
+        </aside>
+      </section>
+
+      <footer class="page-foot"><span>一段關於勇氣、古老石塊與一顆森林之心的旅程。</span><span>最佳體驗：桌面瀏覽器　·　聲音由互動啟用</span></footer>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
