@@ -20,14 +20,15 @@ Status: ready-for-agent
 4. As a player, I want to swing a sword in the direction I face, so that close-range combat follows familiar action-adventure controls.
 5. As a player, I want to hold a shield control to defend toward the direction I face, so that blocking is an intentional positioning choice.
 6. As a player, I want to hold a grab control near a stone and move to push or pull it, so that the pressure-plate puzzle follows the video reference.
-7. As a player, I want stone movement to snap predictably to the 16-pixel grid and stop at walls or occupied cells, so that puzzle outcomes are legible.
-8. As a player, I want to release the grab control to let go of a stone, so that I can reposition for another push or pull.
-9. As a player, I want a short roll dodge, so that I can reposition during attacks.
-10. As a player, I want the entrance room and HUD to show keyboard controls clearly, so that no external manual is needed.
-11. As a player, I want the same room sequence, optional heart piece, key, and forest-heart ending, so that the existing first-level adventure remains complete.
-12. As a player, I want readable enemy warning shapes and distinct object silhouettes, so that hazards and interactable objects can be understood at a glance.
-13. As a site owner, I want the game packaged as ordinary static web files, so that it can be hosted on a static site service.
-14. As a player, I want the page to fit desktop and mobile screens, so that the site opens on common devices; keyboard is the supported play input for this slice.
+7. As a player, I want to cross a visible stone causeway over a water channel and be blocked by the surrounding water, so that the route reads clearly as a room traversal puzzle.
+8. As a player, I want stone movement to snap predictably to the 16-pixel grid and stop at room boundaries, so that puzzle outcomes are legible.
+9. As a player, I want to release the grab control to let go of a stone, so that I can reposition for another push or pull.
+10. As a player, I want a short roll dodge, so that I can reposition during attacks.
+11. As a player, I want the entrance room and HUD to show keyboard controls clearly, so that no external manual is needed.
+12. As a player, I want the same room sequence, optional heart piece, key, and forest-heart ending, so that the existing first-level adventure remains complete.
+13. As a player, I want readable enemy warning shapes and distinct object silhouettes, so that hazards and interactable objects can be understood at a glance.
+14. As a site owner, I want the game packaged as ordinary static web files, so that it can be hosted on a static site service.
+15. As a player, I want the page to fit desktop and mobile screens, so that the site opens on common devices; keyboard is the supported play input for this slice.
 
 ## Implementation Decisions
 
@@ -36,7 +37,7 @@ Status: ready-for-agent
 - Use original SVG pixel-style sprite and environment assets drawn on a strict pixel grid. Aim for warm, saturated handheld-era fantasy art: emerald foliage, turquoise water and accents, limestone and moss tiles, cream highlights, dark purple-green outlines, compact chibi silhouettes, and restrained tile detail. Keep gameplay silhouettes readable at native scale. Do not reproduce extracted game sprites, maps, logos, or distinctive frames.
 - WASD/arrow keys move in eight directions with normalized diagonal speed. Facing follows the last directional input and persists while idle. Sword (J/Z or left mouse click), shield (K/X or right mouse hold), roll (Shift/Space), interact (E), and hold grab (R) are supported. Mouse position does not aim the character.
 - Sword, shield, damage, and enemy hit checks use the hero's current facing. The shield protects a forward arc. Rolling applies a brief speed burst and invulnerability with a cooldown.
-- In the puzzle room, hold R next to the stone and move into it to push; move away while still holding R to pull it one 16-pixel cell at a time. Releasing R drops it. The block may not pass room bounds or land on blocked cells. Existing pressure plate and door-state feedback remain.
+- In the puzzle room, cross a narrow water channel via a fixed stone causeway. Water blocks movement off the causeway. Hold R next to the loose stone and move into it to push; move away while still holding R to pull it one 16-pixel cell at a time. Releasing R drops it. The block may not pass room bounds. Existing pressure plate and door-state feedback remain.
 - Keep generated audio and static client-only progress. The experience requires no accounts, server-side data, install prompt, or third-party assets.
 - The only acceptance seam is a built static site: browser loads the first scene and all local assets; the player can move, face, attack, defend, roll, interact, grab and push/pull the stone onto the plate; all existing room objectives remain reachable through the final reward. No tests are being added or run unless requested; build validation and direct visual inspection are sufficient for this turn.
 
@@ -54,6 +55,6 @@ Status: ready-for-agent
 
 ## Further Notes
 
-- The attached recording is about 52 seconds and shows a water-room block puzzle followed by a push/pull demonstration and room transition. It supports the grab-and-directional-push/pull mechanic and tile readability; it does not establish a complete chapter or exact timing.
+- The attached recording is about 52 seconds and shows a water channel with a stone crossing, followed by a block push/pull demonstration and room transition. It supports a water-crossing and grab-and-directional-push/pull puzzle beat; it does not establish a complete chapter or exact timing.
 - The project remains titled 《爾達大冒險》 and retains its current setting for this slice. The visual direction references broad genre characteristics, while all shipped assets are original.
 - The local source page must work from an HTTP(S) static host. Opening the project root file directly is not the distribution method; the deployable site consists of the generated `dist/` files.

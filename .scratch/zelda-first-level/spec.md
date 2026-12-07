@@ -14,10 +14,10 @@ Status: ready-for-agent
 
 ## User Stories
 
-1. As a player, I want to move Link with WASD, so that I can navigate the temple with familiar keyboard controls.
-2. As a player, I want Link to face the mouse cursor, so that I can choose the direction of sword attacks and shield defense precisely.
-3. As a player, I want to swing the sword with the left mouse button, so that I can defeat enemies and attack exposed boss weak points.
-4. As a player, I want to raise the shield with the right mouse button, so that I can defend against attacks coming from the direction Link faces.
+1. As a player, I want to move Link with WASD or the arrow keys, so that I can navigate the temple with familiar directional controls.
+2. As a player, I want Link to face the last direction I moved, so that sword and shield actions follow the game movement controls.
+3. As a player, I want to swing the sword with J or Z, so that I can defeat enemies and attack exposed boss weak points.
+4. As a player, I want to hold K or X to raise the shield, so that I can defend against attacks from the direction Link faces.
 5. As a new player, I want the entrance room to introduce movement, facing, sword, shield, and interaction, so that I can learn controls before facing danger.
 6. As a player, I want enemy attacks to have visible windups, so that I can read and respond to them rather than take unavoidable damage.
 7. As a player, I want bats to telegraph and dive at me, so that I can practice moving out of an attack line and counterattacking.
@@ -47,7 +47,7 @@ Status: ready-for-agent
 - Link starts with three hearts. Each hit removes one heart and causes 1.25 seconds of invulnerability and slight knockback. Zero hearts returns Link to the temple entrance and resets the level. The optional Heart Piece is lost on death and can be collected again. Sword hits deal one damage.
 - General enemies have two health points and deal one heart of damage. Bat dives, Deku Baba vine strikes, and Stalfos sword swings each have a clear windup and recovery window.
 - Main level progression consists of six rooms: safe entrance tutorial, bat encounter, pressure-plate puzzle, Deku Baba encounter, key room guarded by Stalfos, and Forest Guardian boss room. A Heart Piece treasure room branches off the puzzle room.
-- The puzzle uses one push-only stone. Pressing the plate opens the door; moving the stone off the plate closes it. Leaving and re-entering resets the stone, plate, and door to their initial states.
+- The puzzle uses a water channel with a fixed stone crossing and one loose stone. Water blocks movement outside the crossing. Holding R beside the stone enables one-cell push and pull movement. Pressing the plate opens the door; moving the stone off the plate closes it. Leaving and re-entering resets the stone, plate, and door to their initial states.
 - The optional Heart Piece increases maximum health by one heart. The level reward is the Forest Heart, recovered after defeating the boss.
 - Forest Guardian has six health points and two phases. Phase one uses a telegraphed root sweep. Phase two retains the sweep and adds falling rocks with visible landing warnings. The core is vulnerable briefly after each attack. Its arena must keep the boss, core, warnings, and safe spaces visible.
 - Art direction is original, bright handheld-era fairy-tale pixel art. Required content includes a readable four-facing player sprite with walking frames; temple tiles, walls, roots, doors, stone, plate, key, chests and Heart Piece; bat, plant, skeleton and Forest Guardian visuals; and clear visual states for the pressure plate, door, boss core, and Forest Heart. Do not copy original game sprites, maps, music, logos, or distinctive frames.
@@ -61,7 +61,7 @@ Status: ready-for-agent
 
 - A good test exercises player-visible behavior through the game input and observes world state and feedback. It should not depend on private implementation details or require a particular internal module layout.
 - Use one end-to-end playable-level seam: start at the temple entrance, complete the required rooms, optionally collect the Heart Piece, defeat the boss, and acquire the Forest Heart.
-- Validate keyboard movement, mouse-facing combat, shield direction, health loss and recovery point; enemy telegraphs and damage; stone-only pushing, pressure-plate activation, door state and room-reset behavior; optional reward and maximum-heart update; key-gated progression; both boss phases and exposed-core damage; and level completion/audio-visual feedback.
+- Validate keyboard movement-facing, sword and shield direction, health loss and recovery point; enemy telegraphs and damage; water crossing collision; held-grab push/pull, pressure-plate activation, door state and room-reset behavior; optional reward and maximum-heart update; key-gated progression; both boss phases and exposed-core damage; and level completion/audio-visual feedback.
 - Prior art: no existing game code or test suite is present in the repo. These checks define the first playable slice's acceptance criteria.
 - No tests are being run as part of writing this design specification.
 

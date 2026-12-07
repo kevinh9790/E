@@ -6,7 +6,7 @@ const TILE = 16;
 const ROOM = {
   entrance: { name: '神殿入口', type: 'safe', exits: { right: 'bats' }, objective: '循著苔痕，穿過神殿入口。' },
   bats: { name: '根廊', type: 'bats', exits: { left: 'entrance', right: 'puzzle' }, objective: '觀察蝙蝠俯衝的前兆，清出前方道路。' },
-  puzzle: { name: '感應板大廳', type: 'puzzle', exits: { left: 'bats', right: 'baba', bottom: 'heart' }, objective: '把石塊推上金色感應板，打開東側石門。' },
+  puzzle: { name: '感應板大廳', type: 'puzzle', exits: { left: 'bats', right: 'baba', bottom: 'heart' }, objective: '越過石橋，抓住石塊推拉到感應板，打開東側石門。' },
   heart: { name: '祭壇側室', type: 'heart', exits: { top: 'puzzle' }, objective: '打開祭壇寶箱，找到心之碎片。' },
   baba: { name: '活根庭院', type: 'baba', exits: { left: 'puzzle', right: 'key' }, objective: '避開藤蔓正面，趁它收回時反擊。' },
   key: { name: '守門廊', type: 'stalfos', exits: { left: 'baba', right: 'boss' }, objective: '格擋骷髏戰士，取得頭目鑰匙。' },
@@ -186,6 +186,7 @@ export class TempleScene extends Phaser.Scene {
     g.fillStyle(0x375b60, 1).fillRect(0, 0, W, 24).fillRect(0, H - 24, W, 24).fillRect(0, 24, 24, H - 48).fillRect(W - 24, 24, 24, H - 48);
     g.fillStyle(0x58817a, 1).fillRect(0, 0, W, 5).fillRect(0, 0, 5, H).fillRect(0, H - 5, W, 5).fillRect(W - 5, 0, 5, H);
     g.lineStyle(2, 0xa8b88a, .9).strokeRect(25, 25, W - 50, H - 50);
+    if (room.type === 'puzzle') this.drawWaterCrossing(g, seed);
     for (let x = 32; x < W - 24; x += TILE * 2) {
       g.fillStyle(0x8d9065, .25).fillRect(x, 18, 7, 5).fillRect(x + 8, H - 23, 5, 5);
     }
@@ -233,11 +234,34 @@ export class TempleScene extends Phaser.Scene {
     }
   }
 
+  drawWaterCrossing(g, seed) {
+    const left = 256, right = 384, top = 30, bottom = H - 30;
+    g.fillStyle(0x226b86, 1).fillRect(left, top, right - left, bottom - top);
+    g.fillStyle(0x328fa5, 1).fillRect(left + 5, top + 5, right - left - 10, bottom - top - 10);
+    g.fillStyle(0x53b2bc, .78);
+    for (let y = top + 18; y < bottom - 10; y += 32) {
+      const offset = (Math.floor(y / 32 + seed) % 2) * 14;
+      for (let x = left + 14 + offset; x < right - 14; x += 42) g.fillRect(x, y, 12, 2);
+    }
+    g.lineStyle(3, 0x9bded0, .92).lineBetween(left + 2, top + 2, right - 2, top + 2).lineBetween(left + 2, bottom - 2, right - 2, bottom - 2);
+    g.lineStyle(2, 0x42a6af, .95).lineBetween(left + 3, top + 8, left + 3, bottom - 8).lineBetween(right - 3, top + 8, right - 3, bottom - 8);
+
+    // A fitted stone causeway crosses the water; the darker surface beside it is impassable.
+    for (let x = left; x < right; x += TILE) {
+      g.fillStyle((x / TILE) % 2 ? 0xc2b585 : 0xb3a675, 1).fillRect(x, 176, TILE, 32);
+      g.fillStyle(0xe2d5a1, 1).fillRect(x + 2, 178, TILE - 4, 3);
+      g.fillStyle(0x847b5a, 1).fillRect(x + 2, 203, TILE - 4, 3);
+      g.lineStyle(1, 0x797954, .85).lineBetween(x, 192, x + TILE, 192);
+    }
+    g.lineStyle(2, 0xe6d7a1, 1).lineBetween(left, 174, right, 174).lineBetween(left, 210, right, 210);
+  }
+
   drawDecor(g, type, seed) {
     for (let i = 0; i < 9; i++) {
       const x = 68 + ((i * 73 + seed * 3) % 500);
       const y = 72 + ((i * 47 + seed) % 234);
       if (Math.abs(x - 320) < 45 && Math.abs(y - 192) < 35) continue;
+      if (type === 'puzzle' && x > 248 && x < 392 && (y < 171 || y > 213)) continue;
       const frame = type === 'boss' ? 2 : type === 'heart' ? 0 : i % 2;
       this.add.image(x, y, 'flora', frame).setOrigin(.5, .88).setDepth(y + 3).setScale(type === 'boss' ? 1.15 : .92 + (i % 3) * .08);
     }
@@ -448,6 +472,7 @@ export class TempleScene extends Phaser.Scene {
 
   tryPlayerStep(x, y, dx, dy) {
     const r = ROOM[this.roomId];
+    if (this.roomId === 'puzzle' && x > 250 && x < 390 && y > 30 && y < H - 30 && (y < 173 || y > 211)) return;
     if (this.roomId === 'puzzle' && this.rock) {
       const distance = Phaser.Math.Distance.Between(x, y, this.rock.x, this.rock.y);
       if (distance < 25) {
