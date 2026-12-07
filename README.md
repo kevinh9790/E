@@ -9,7 +9,15 @@ npm install
 npm run dev
 ```
 
-開啟 Vite 顯示的本機網址，以 WASD 移動、滑鼠控制面向、左鍵揮劍、按住右鍵舉盾、E 互動。完成第一關後以 `npm run build` 產生 `dist/` 靜態網站，再部署到任何支援靜態檔案的網站主機。
+開啟 Vite 顯示的本機網址，以 WASD 移動、滑鼠控制面向、左鍵揮劍、按住右鍵舉盾、E 互動。不要直接雙擊專案根目錄的 `index.html`；瀏覽器會以 `file://` 開啟，無法載入遊戲模組。
+
+## 產生可直接開啟與分享的單檔版
+
+```sh
+npm run build:standalone
+```
+
+完成後雙擊 `dist/forest-temple.html` 即可遊玩，也可以把這個 HTML 檔傳給其他人。標準網站部署仍可使用 `npm run build` 產生 `dist/` 資料夾，再部署到任何靜態網站主機。
 
 ## 製作基準
 

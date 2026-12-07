@@ -6,8 +6,22 @@
     <meta name="theme-color" content="#17271f" />
     <meta name="description" content="走進森林神殿，學會劍與盾，解開石塊謎題，奪回森林之心。" />
     <title>爾達大冒險：森林神殿</title>
+    <style>
+      #file-open-hint[hidden] { display: none; }
+      #file-open-hint { max-width: 680px; margin: 12vh auto; padding: 34px; color: #e8eadf; background: #17251e; border: 1px solid #657355; font: 16px/1.7 system-ui, sans-serif; }
+      #file-open-hint h1 { color: #dbbf75; font-size: 26px; }
+      #file-open-hint code { padding: 3px 7px; background: #293a30; color: #f1e8be; }
+      #file-open-hint a { color: #e6d18a; }
+    </style>
   </head>
   <body>
+    <div id="file-open-hint" hidden>
+      <h1>森林神殿需要透過網頁方式開啟</h1>
+      <p>你現在開的是專案原始檔，瀏覽器的 <code>file://</code> 模式不會載入遊戲模組。</p>
+      <p>要直接開一個可分享的單檔遊戲，請在專案資料夾執行：</p>
+      <p><code>npm install</code><br /><code>npm run build:standalone</code></p>
+      <p>完成後開啟 <a href="./dist/forest-temple.html">dist/forest-temple.html</a>。若要本機開發，執行 <code>npm run dev</code> 並開啟終端機顯示的網址。</p>
+    </div>
     <main class="page-shell">
       <header class="topbar">
         <a class="brand" href="#" aria-label="爾達大冒險首頁">
@@ -61,6 +75,12 @@
       <footer class="page-foot"><span>一段關於勇氣、古老石塊與一顆森林之心的旅程。</span><span>最佳體驗：桌面瀏覽器　·　聲音由互動啟用</span></footer>
     </main>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script>
+      if (window.location.protocol === 'file:') {
+        document.querySelector('#file-open-hint').hidden = false;
+        document.querySelector('.page-shell').hidden = true;
+      }
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
