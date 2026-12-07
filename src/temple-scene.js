@@ -117,8 +117,13 @@ export class TempleScene extends Phaser.Scene {
     this.toastTimer = 0;
   }
 
+  preload() {
+    this.load.spritesheet('hero', 'assets/hero-sheet.svg', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('flora', 'assets/forest-flora.svg', { frameWidth: 32, frameHeight: 32 });
+  }
+
   create() {
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,E');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,E,J,K,R,SHIFT,SPACE,UP,DOWN,LEFT,RIGHT,X,Z');
     this.input.mouse.disableContextMenu();
     this.input.on('pointerdown', (pointer) => {
       this.sounds.resume();
@@ -128,6 +133,10 @@ export class TempleScene extends Phaser.Scene {
     this.input.on('pointerup', (pointer) => { if (pointer.button === 2 && this.player) this.player.shield = false; });
     this.input.on('gameout', () => { if (this.player) this.player.shield = false; });
     this.keys.E.on('down', () => { this.sounds.resume(); this.interact(); });
+    for (const key of [this.keys.J, this.keys.Z]) key.on('down', () => { this.sounds.resume(); this.swingSword(); });
+    for (const key of [this.keys.SHIFT, this.keys.SPACE]) key.on('down', () => this.roll());
+    this.keys.R.on('down', () => this.beginGrab());
+    this.keys.R.on('up', () => { if (this.player) this.player.grabbing = false; });
     this.progress = this.newProgress();
     this.changeRoom('entrance', 'start');
     this.showToast('森林神殿的旅程開始了。');
@@ -163,18 +172,20 @@ export class TempleScene extends Phaser.Scene {
   drawRoom(room) {
     const g = this.add.graphics();
     const seed = [...room.name].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-    const base = room.type === 'boss' ? 0x243a30 : room.type === 'heart' ? 0x344232 : 0x314536;
-    const shades = [base, base + 0x010302, Math.max(0, base - 0x020302)];
+    const base = room.type === 'boss' ? 0x385345 : room.type === 'heart' ? 0x617552 : 0x78835b;
+    const shades = [base, base + 0x030604, Math.max(0, base - 0x030503)];
     g.fillStyle(base, 1).fillRect(0, 0, W, H);
     for (let y = 0; y < H; y += TILE) for (let x = 0; x < W; x += TILE) {
       const n = (Math.floor(x / TILE) * 13 + Math.floor(y / TILE) * 7 + seed) % 9;
       g.fillStyle(shades[n % shades.length], 1).fillRect(x, y, TILE, TILE);
-      g.lineStyle(1, 0x23372a, .28).lineBetween(x, y + TILE - 1, x + TILE, y + TILE - 1).lineBetween(x + TILE - 1, y, x + TILE - 1, y + TILE);
-      if (n === 1) g.fillStyle(0x8b9863, .22).fillRect(x + 3, y + 5, 4, 2);
-      if (n === 6) g.fillStyle(0x1d3026, .28).fillRect(x + 9, y + 3, 2, 4);
+      g.lineStyle(1, 0x3b5947, .42).lineBetween(x, y + TILE - 1, x + TILE, y + TILE - 1).lineBetween(x + TILE - 1, y, x + TILE - 1, y + TILE);
+      g.fillStyle(0x9da477, .22).fillRect(x + 2, y + 2, 2, 2);
+      if (n === 1) g.fillStyle(0xc0b378, .3).fillRect(x + 5, y + 8, 5, 2);
+      if (n === 6) g.fillStyle(0x3b593f, .38).fillRect(x + 9, y + 3, 3, 5);
     }
-    g.fillStyle(0x192b22, 1).fillRect(0, 0, W, 24).fillRect(0, H - 24, W, 24).fillRect(0, 24, 24, H - 48).fillRect(W - 24, 24, 24, H - 48);
-    g.lineStyle(2, 0x697557, .75).strokeRect(26, 26, W - 52, H - 52);
+    g.fillStyle(0x375b60, 1).fillRect(0, 0, W, 24).fillRect(0, H - 24, W, 24).fillRect(0, 24, 24, H - 48).fillRect(W - 24, 24, 24, H - 48);
+    g.fillStyle(0x58817a, 1).fillRect(0, 0, W, 5).fillRect(0, 0, 5, H).fillRect(0, H - 5, W, 5).fillRect(W - 5, 0, 5, H);
+    g.lineStyle(2, 0xa8b88a, .9).strokeRect(25, 25, W - 50, H - 50);
     for (let x = 32; x < W - 24; x += TILE * 2) {
       g.fillStyle(0x8d9065, .25).fillRect(x, 18, 7, 5).fillRect(x + 8, H - 23, 5, 5);
     }
@@ -188,8 +199,8 @@ export class TempleScene extends Phaser.Scene {
     if (room.type === 'safe') {
       this.add.rectangle(320, 292, 300, 52, 0x18271f, .82).setStrokeStyle(1, 0x9da77b, .25);
       this.add.text(320, 278, '古樹的低語', { fontFamily: 'serif', fontSize: '12px', color: '#dfcc8f' }).setOrigin(.5);
-      this.add.text(320, 298, 'WASD 移動　·　滑鼠面向　·　左鍵揮劍　·　右鍵舉盾　·　E 互動', { fontFamily: 'sans-serif', fontSize: '9px', color: '#d5ddc9' }).setOrigin(.5);
-      this.add.text(320, 316, '沿著敞開的石門向東前進', { fontFamily: 'sans-serif', fontSize: '9px', color: '#9eaf91' }).setOrigin(.5);
+      this.add.text(320, 298, 'WASD 移動／面向　·　J 揮劍　·　K 舉盾　·　Shift 翻滾', { fontFamily: 'sans-serif', fontSize: '9px', color: '#f0ebcd' }).setOrigin(.5);
+      this.add.text(320, 316, 'E 互動　·　R 抓住石塊後推拉　·　向東出發', { fontFamily: 'sans-serif', fontSize: '9px', color: '#c6d8a7' }).setOrigin(.5);
     }
     this.doorLayer = this.add.graphics().setDepth(1);
     this.mechanism = this.add.graphics().setDepth(2);
@@ -227,20 +238,12 @@ export class TempleScene extends Phaser.Scene {
       const x = 68 + ((i * 73 + seed * 3) % 500);
       const y = 72 + ((i * 47 + seed) % 234);
       if (Math.abs(x - 320) < 45 && Math.abs(y - 192) < 35) continue;
-      if (type === 'boss') {
-        g.fillStyle(0x12231d, .45).fillEllipse(x, y, 16, 8);
-        g.fillStyle(0x586a4b, .5).fillCircle(x + 2, y - 5, 7);
-        continue;
-      }
-      g.fillStyle(0x13271f, .65).fillEllipse(x, y + 5, 21, 9);
-      g.fillStyle(0x526345, .9).fillEllipse(x, y, 16, 8);
-      g.fillStyle(0x829060, .48).fillRect(x - 3, y - 4, 7, 2);
+      const frame = type === 'boss' ? 2 : type === 'heart' ? 0 : i % 2;
+      this.add.image(x, y, 'flora', frame).setOrigin(.5, .88).setDepth(y + 3).setScale(type === 'boss' ? 1.15 : .92 + (i % 3) * .08);
     }
     if (type !== 'safe' && type !== 'heart') {
       for (const [x, y] of [[52, 63], [588, 320], [79, 321], [565, 62]]) {
-        g.fillStyle(0x1c2b23, 1).fillRect(x - 8, y + 6, 16, 12);
-        g.fillStyle(0x576148, 1).fillRect(x - 11, y - 2, 22, 9);
-        g.fillStyle(0x71835a, .75).fillRect(x - 7, y - 5, 14, 4);
+        this.add.image(x, y, 'flora', 1).setOrigin(.5, .88).setDepth(y + 3).setScale(1.08);
       }
     }
     if (type === 'boss') {
@@ -286,21 +289,10 @@ export class TempleScene extends Phaser.Scene {
   }
 
   makePlayer(x, y) {
-    const c = this.add.container(x, y).setDepth(y + 20);
-    const shadow = this.add.ellipse(0, 9, 22, 10, 0x102018, .6);
-    const boots = this.add.rectangle(0, 7, 18, 8, 0x795037).setStrokeStyle(1, 0x3d3025);
-    const tunic = this.add.rectangle(0, -1, 20, 19, 0x52844b).setStrokeStyle(1, 0x243d2a);
-    const shirt = this.add.rectangle(0, 1, 9, 13, 0x90a965);
-    const head = this.add.rectangle(0, -13, 16, 13, 0xe8c991).setStrokeStyle(1, 0x6f5638);
-    const cap = this.add.triangle(-1, -21, -11, 1, 10, -1, 5, -10, 0x4d8547).setStrokeStyle(1, 0x29442d);
-    const brim = this.add.rectangle(0, -17, 19, 3, 0x4d8547);
-    const hair = this.add.rectangle(0, -8, 16, 3, 0xc18e52);
-    const eyes = this.add.rectangle(4, -13, 2, 3, 0x2b3c31);
-    c.add([shadow, boots, tunic, shirt, head, cap, brim, hair, eyes]);
-    c.setSize(24, 28);
+    const c = this.add.sprite(x, y, 'hero', 0).setDepth(y + 20).setOrigin(.5, .75);
     const maxHealth = this.progress.heartPiece ? 4 : 3;
     const health = Math.min(maxHealth, this.currentHealth ?? maxHealth);
-    this.player = { x, y, speed: 112, angle: 0, shield: false, moving: false, health, maxHealth, view: c, eyes, tunic, facing: 'south' };
+    this.player = { x, y, speed: 112, angle: Math.PI / 2, shield: false, grabbing: false, moving: false, rolling: 0, rollCooldown: 0, health, maxHealth, view: c, facing: 'down' };
     this.updateInterface();
   }
 
@@ -424,6 +416,9 @@ export class TempleScene extends Phaser.Scene {
     this.swordTime = Math.max(0, this.swordTime - dt);
     this.pushDelay = Math.max(0, this.pushDelay - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
+    this.player.rolling = Math.max(0, this.player.rolling - dt);
+    this.player.rollCooldown = Math.max(0, this.player.rollCooldown - dt);
+    this.player.shield = this.keys.K.isDown || this.keys.X.isDown || this.input.activePointer.rightButtonDown();
     this.movePlayer(dt);
     this.updateEnemies(dt);
     this.drawEnemyTelegraphs();
@@ -435,13 +430,17 @@ export class TempleScene extends Phaser.Scene {
   }
 
   movePlayer(dt) {
-    let dx = Number(this.keys.D.isDown) - Number(this.keys.A.isDown);
-    let dy = Number(this.keys.S.isDown) - Number(this.keys.W.isDown);
+    let dx = Number(this.keys.D.isDown || this.keys.RIGHT.isDown) - Number(this.keys.A.isDown || this.keys.LEFT.isDown);
+    let dy = Number(this.keys.S.isDown || this.keys.DOWN.isDown) - Number(this.keys.W.isDown || this.keys.UP.isDown);
     this.player.moving = Boolean(dx || dy);
     if (!dx && !dy) return;
+    this.player.angle = Math.atan2(dy, dx);
+    const eight = Math.round(Phaser.Math.Angle.Normalize(this.player.angle) / (Math.PI / 4)) % 8;
+    this.player.facing = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'][eight];
     const length = Math.hypot(dx, dy) || 1;
-    dx = (dx / length) * this.player.speed * dt;
-    dy = (dy / length) * this.player.speed * dt;
+    const speed = this.player.speed * (this.player.rolling > 0 ? 2.35 : 1);
+    dx = (dx / length) * speed * dt;
+    dy = (dy / length) * speed * dt;
     this.tryPlayerStep(this.player.x + dx, this.player.y, dx, 0);
     this.tryPlayerStep(this.player.x, this.player.y + dy, 0, dy);
     this.player.view.setPosition(this.player.x, this.player.y).setDepth(this.player.y + 20);
@@ -449,9 +448,16 @@ export class TempleScene extends Phaser.Scene {
 
   tryPlayerStep(x, y, dx, dy) {
     const r = ROOM[this.roomId];
-    if (this.roomId === 'puzzle' && this.rock && Phaser.Math.Distance.Between(x, y, this.rock.x, this.rock.y) < 25) {
-      if (this.pushDelay <= 0 && (Math.abs(dx) > 0 || Math.abs(dy) > 0)) this.pushRock(dx, dy);
-      return;
+    if (this.roomId === 'puzzle' && this.rock) {
+      const distance = Phaser.Math.Distance.Between(x, y, this.rock.x, this.rock.y);
+      if (distance < 25) {
+        if (this.player.grabbing && this.pushDelay <= 0 && (Math.abs(dx) > 0 || Math.abs(dy) > 0)) this.pushRock(dx, dy);
+        return;
+      }
+      if (this.player.grabbing && distance < 43 && this.pushDelay <= 0 && (dx || dy)) {
+        const towardStone = (this.rock.x - this.player.x) * dx + (this.rock.y - this.player.y) * dy;
+        if (towardStone < 0) this.pushRock(dx, dy);
+      }
     }
     const inLeftDoor = Math.abs(y - 192) < 31 && r.exits.left && this.isDoorOpen('left');
     const inRightDoor = Math.abs(y - 192) < 31 && r.exits.right && this.isDoorOpen('right');
@@ -487,6 +493,22 @@ export class TempleScene extends Phaser.Scene {
       this.showToast('石塊離開感應板，石門關上了。');
     }
     this.drawMechanisms();
+  }
+
+  beginGrab() {
+    if (!this.player || this.roomId !== 'puzzle' || !this.rock) return;
+    if (Phaser.Math.Distance.Between(this.player.x, this.player.y, this.rock.x, this.rock.y) > 43) {
+      this.showToast('靠近石塊後按住 R 推拉。'); return;
+    }
+    this.player.grabbing = true;
+    this.showToast('抓住石塊：按住 R 並用 WASD 推或拉。');
+  }
+
+  roll() {
+    if (!this.player || this.player.rollCooldown > 0 || this.progress.levelComplete) return;
+    this.player.rolling = .22;
+    this.player.rollCooldown = .68;
+    this.sounds.play('block');
   }
 
   makeEnemy(type, x, y) {
@@ -676,7 +698,7 @@ export class TempleScene extends Phaser.Scene {
   }
 
   hurtPlayer(fromAngle) {
-    if (this.invulnerable > 0 || this.progress.levelComplete) return;
+    if (this.invulnerable > 0 || this.player.rolling > 0 || this.progress.levelComplete) return;
     const incoming = Phaser.Math.Angle.Wrap(fromAngle - this.player.angle);
     if (this.player.shield && Math.abs(incoming) < 1.2) { this.sounds.play('block'); this.showToast('格擋成功！', 650); return; }
     this.player.health--;
@@ -768,15 +790,13 @@ export class TempleScene extends Phaser.Scene {
 
   updatePlayerLook() {
     if (!this.player) return;
-    const p = this.input.activePointer;
-    const world = this.cameras.main.getWorldPoint(p.x, p.y);
-    if (p.isDown || p.x >= 0) this.player.angle = Phaser.Math.Angle.Between(this.player.x, this.player.y, world.x, world.y);
-    this.player.view.setRotation(this.player.angle + Math.PI / 2);
-    this.player.view.y = this.player.y + (this.player.moving ? Math.sin(this.time.now / 55) * 1.5 : 0);
-    const eight = Math.round(Phaser.Math.Angle.Normalize(this.player.angle) / (Math.PI / 4)) % 8;
-    this.player.facing = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'][eight];
-    this.player.eyes.x = Math.cos(this.player.angle) * 4;
-    this.player.eyes.y = -13 + Math.sin(this.player.angle) * 1.5;
+    const face = this.player.facing;
+    const frameDirection = face.includes('up') ? 3 : face.includes('down') ? 0 : face === 'left' ? 1 : 2;
+    const walkFrame = this.player.moving && Math.floor(this.time.now / 130) % 2 ? 1 : 0;
+    this.player.view.setFrame(frameDirection * 2 + walkFrame);
+    this.player.view.setPosition(this.player.x, this.player.y + (this.player.moving ? Math.sin(this.time.now / 55) * 1.5 : 0)).setDepth(this.player.y + 20);
+    const pointerShield = this.input.activePointer.rightButtonDown();
+    this.player.shield = this.keys.K.isDown || this.keys.X.isDown || pointerShield;
     if (this.player.shield) {
       if (!this.shieldGraphic || !this.shieldGraphic.active) this.shieldGraphic = this.add.graphics().setDepth(this.player.y + 25);
       this.shieldGraphic.clear();

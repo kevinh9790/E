@@ -20,7 +20,13 @@ for (const [tag] of stylesheetTags) {
 const scriptTags = [...html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+)"[^>]*><\/script>/gi)];
 if (scriptTags.length !== 1) throw new Error(`Expected one bundled game script, found ${scriptTags.length}`);
 const [scriptTag, scriptUrl] = scriptTags[0];
-const javascript = (await readFile(assetPath(scriptUrl), 'utf8')).replace(/<\/script/gi, '<\\/script');
+let javascript = await readFile(assetPath(scriptUrl), 'utf8');
+for (const asset of ['hero-sheet.svg', 'forest-flora.svg']) {
+  const svg = await readFile(assetPath(`assets/${asset}`), 'utf8');
+  const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  javascript = javascript.replaceAll(`assets/${asset}`, dataUri);
+}
+javascript = javascript.replace(/<\/script/gi, '<\\/script');
 html = html.replace(scriptTag, () => `<script type="module">${javascript}</script>`);
 html = html.replace(/<link\b[^>]*rel="modulepreload"[^>]*>/gi, '');
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="128" viewBox="0 0 64 128" shape-rendering="crispEdges">
+  <defs>
+    <g id="down">
+      <ellipse cx="16" cy="27" rx="9" ry="3" fill="#263b34" opacity=".45"/>
+      <path d="M8 6h16v5H8z" fill="#328e49"/><path d="M11 2h11v5H11z" fill="#54bf50"/><path d="M8 6h4v3H8zM21 6h4v3h-4z" fill="#24683f"/>
+      <path d="M10 9h12v7H10z" fill="#eecb8b"/><path d="M9 12h3v3H9zM20 12h3v3h-3z" fill="#dcaa68"/><path d="M12 12h2v2h-2zM18 12h2v2h-2z" fill="#294541"/>
+      <path d="M8 16h16v7H8z" fill="#378a45"/><path d="M12 16h8v5h-8z" fill="#74c45b"/><path d="M6 21h7v4H6zM19 21h7v4h-7z" fill="#815033"/><path d="M6 24h7v2H6zM19 24h7v2h-7z" fill="#eed69a"/>
+    </g>
+    <g id="up">
+      <ellipse cx="16" cy="27" rx="9" ry="3" fill="#263b34" opacity=".45"/>
+      <path d="M8 6h16v5H8z" fill="#328e49"/><path d="M11 2h11v5H11z" fill="#54bf50"/><path d="M8 6h4v3H8zM21 6h4v3h-4z" fill="#24683f"/>
+      <path d="M10 9h12v7H10z" fill="#cf995e"/><path d="M8 16h16v7H8z" fill="#378a45"/><path d="M12 16h8v5h-8z" fill="#74c45b"/><path d="M6 21h7v4H6zM19 21h7v4h-7z" fill="#815033"/><path d="M6 24h7v2H6zM19 24h7v2h-7z" fill="#eed69a"/>
+    </g>
+    <g id="left">
+      <ellipse cx="16" cy="27" rx="9" ry="3" fill="#263b34" opacity=".45"/>
+      <path d="M7 7h17v4H7z" fill="#328e49"/><path d="M12 3h12v5H12z" fill="#54bf50"/><path d="M7 7h4v4H7z" fill="#24683f"/>
+      <path d="M10 10h12v7H10z" fill="#eecb8b"/><path d="M8 13h4v3H8z" fill="#dcaa68"/><path d="M10 17h15v6H10z" fill="#378a45"/><path d="M13 17h8v5h-8z" fill="#74c45b"/><path d="M7 21h7v4H7zM20 21h6v4h-6z" fill="#815033"/><path d="M7 24h7v2H7zM20 24h6v2h-6z" fill="#eed69a"/>
+    </g>
+    <g id="right">
+      <ellipse cx="16" cy="27" rx="9" ry="3" fill="#263b34" opacity=".45"/>
+      <path d="M8 7h17v4H8z" fill="#328e49"/><path d="M8 3h12v5H8z" fill="#54bf50"/><path d="M21 7h4v4h-4z" fill="#24683f"/>
+      <path d="M10 10h12v7H10z" fill="#eecb8b"/><path d="M20 13h4v3h-4z" fill="#dcaa68"/><path d="M7 17h15v6H7z" fill="#378a45"/><path d="M11 17h8v5h-8z" fill="#74c45b"/><path d="M6 21h6v4H6zM18 21h7v4h-7z" fill="#815033"/><path d="M6 24h6v2H6zM18 24h7v2h-7z" fill="#eed69a"/>
+    </g>
+  </defs>
+  <use href="#down" x="0" y="0"/><use href="#down" x="32" y="0" transform="translate(64 0) scale(-1 1)"/>
+  <use href="#left" x="0" y="32"/><use href="#left" x="32" y="32" transform="translate(64 0) scale(-1 1)"/>
+  <use href="#right" x="0" y="64"/><use href="#right" x="32" y="64" transform="translate(64 0) scale(-1 1)"/>
+  <use href="#up" x="0" y="96"/><use href="#up" x="32" y="96" transform="translate(64 0) scale(-1 1)"/>
+</svg>
