@@ -120,10 +120,12 @@ export class TempleScene extends Phaser.Scene {
   preload() {
     this.load.spritesheet('hero', 'assets/hero-sheet.svg', { frameWidth: 32, frameHeight: 32 });
     this.load.spritesheet('flora', 'assets/forest-flora.svg', { frameWidth: 32, frameHeight: 32 });
+    this.load.image('temple-floor', 'assets/temple-floor.svg');
   }
 
   create() {
     this.keys = this.input.keyboard.addKeys('W,A,S,D,E,J,K,R,SHIFT,SPACE,UP,DOWN,LEFT,RIGHT,X,Z');
+    this.input.keyboard.addCapture([this.keys.SPACE.keyCode, this.keys.UP.keyCode, this.keys.DOWN.keyCode, this.keys.LEFT.keyCode, this.keys.RIGHT.keyCode]);
     this.input.mouse.disableContextMenu();
     this.input.on('pointerdown', (pointer) => {
       this.sounds.resume();
@@ -172,17 +174,9 @@ export class TempleScene extends Phaser.Scene {
   drawRoom(room) {
     const g = this.add.graphics();
     const seed = [...room.name].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-    const base = room.type === 'boss' ? 0x385345 : room.type === 'heart' ? 0x617552 : 0x78835b;
-    const shades = [base, base + 0x030604, Math.max(0, base - 0x030503)];
-    g.fillStyle(base, 1).fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += TILE) for (let x = 0; x < W; x += TILE) {
-      const n = (Math.floor(x / TILE) * 13 + Math.floor(y / TILE) * 7 + seed) % 9;
-      g.fillStyle(shades[n % shades.length], 1).fillRect(x, y, TILE, TILE);
-      g.lineStyle(1, 0x3b5947, .42).lineBetween(x, y + TILE - 1, x + TILE, y + TILE - 1).lineBetween(x + TILE - 1, y, x + TILE - 1, y + TILE);
-      g.fillStyle(0x9da477, .22).fillRect(x + 2, y + 2, 2, 2);
-      if (n === 1) g.fillStyle(0xc0b378, .3).fillRect(x + 5, y + 8, 5, 2);
-      if (n === 6) g.fillStyle(0x3b593f, .38).fillRect(x + 9, y + 3, 3, 5);
-    }
+    const floor = this.add.tileSprite(0, 0, W, H, 'temple-floor').setOrigin(0).setDepth(-1);
+    if (room.type === 'boss') floor.setTint(0xc3d1bd);
+    if (room.type === 'heart') floor.setTint(0xffedbf);
     g.fillStyle(0x375b60, 1).fillRect(0, 0, W, 24).fillRect(0, H - 24, W, 24).fillRect(0, 24, 24, H - 48).fillRect(W - 24, 24, 24, H - 48);
     g.fillStyle(0x58817a, 1).fillRect(0, 0, W, 5).fillRect(0, 0, 5, H).fillRect(0, H - 5, W, 5).fillRect(W - 5, 0, 5, H);
     g.lineStyle(2, 0xa8b88a, .9).strokeRect(25, 25, W - 50, H - 50);
@@ -261,7 +255,7 @@ export class TempleScene extends Phaser.Scene {
       const x = 68 + ((i * 73 + seed * 3) % 500);
       const y = 72 + ((i * 47 + seed) % 234);
       if (Math.abs(x - 320) < 45 && Math.abs(y - 192) < 35) continue;
-      if (type === 'puzzle' && x > 248 && x < 392 && (y < 171 || y > 213)) continue;
+      if (type === 'puzzle' && x > 236 && x < 404 && Math.abs(y - 192) < 48) continue;
       const frame = type === 'boss' ? 2 : type === 'heart' ? 0 : i % 2;
       this.add.image(x, y, 'flora', frame).setOrigin(.5, .88).setDepth(y + 3).setScale(type === 'boss' ? 1.15 : .92 + (i % 3) * .08);
     }
@@ -472,16 +466,16 @@ export class TempleScene extends Phaser.Scene {
 
   tryPlayerStep(x, y, dx, dy) {
     const r = ROOM[this.roomId];
-    if (this.roomId === 'puzzle' && x > 250 && x < 390 && y > 30 && y < H - 30 && (y < 173 || y > 211)) return;
+    if (this.roomId === 'puzzle' && x > 255 && x < 385 && y > 30 && y < H - 30 && (y < 173 || y > 211)) return;
     if (this.roomId === 'puzzle' && this.rock) {
       const distance = Phaser.Math.Distance.Between(x, y, this.rock.x, this.rock.y);
+      const currentDistance = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.rock.x, this.rock.y);
+      const towardStone = (this.rock.x - this.player.x) * dx + (this.rock.y - this.player.y) * dy;
+      const pulling = this.player.grabbing && currentDistance < 43 && towardStone < 0;
+      if (pulling && this.pushDelay <= 0 && (dx || dy)) this.pushRock(dx, dy);
       if (distance < 25) {
-        if (this.player.grabbing && this.pushDelay <= 0 && (Math.abs(dx) > 0 || Math.abs(dy) > 0)) this.pushRock(dx, dy);
-        return;
-      }
-      if (this.player.grabbing && distance < 43 && this.pushDelay <= 0 && (dx || dy)) {
-        const towardStone = (this.rock.x - this.player.x) * dx + (this.rock.y - this.player.y) * dy;
-        if (towardStone < 0) this.pushRock(dx, dy);
+        if (this.player.grabbing && !pulling && towardStone > 0 && this.pushDelay <= 0 && (dx || dy)) this.pushRock(dx, dy);
+        if (!pulling) return;
       }
     }
     const inLeftDoor = Math.abs(y - 192) < 31 && r.exits.left && this.isDoorOpen('left');
@@ -820,8 +814,6 @@ export class TempleScene extends Phaser.Scene {
     const walkFrame = this.player.moving && Math.floor(this.time.now / 130) % 2 ? 1 : 0;
     this.player.view.setFrame(frameDirection * 2 + walkFrame);
     this.player.view.setPosition(this.player.x, this.player.y + (this.player.moving ? Math.sin(this.time.now / 55) * 1.5 : 0)).setDepth(this.player.y + 20);
-    const pointerShield = this.input.activePointer.rightButtonDown();
-    this.player.shield = this.keys.K.isDown || this.keys.X.isDown || pointerShield;
     if (this.player.shield) {
       if (!this.shieldGraphic || !this.shieldGraphic.active) this.shieldGraphic = this.add.graphics().setDepth(this.player.y + 25);
       this.shieldGraphic.clear();

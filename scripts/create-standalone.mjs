@@ -21,7 +21,7 @@ const scriptTags = [...html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]
 if (scriptTags.length !== 1) throw new Error(`Expected one bundled game script, found ${scriptTags.length}`);
 const [scriptTag, scriptUrl] = scriptTags[0];
 let javascript = await readFile(assetPath(scriptUrl), 'utf8');
-for (const asset of ['hero-sheet.svg', 'forest-flora.svg']) {
+for (const asset of ['hero-sheet.svg', 'forest-flora.svg', 'temple-floor.svg']) {
   const svg = await readFile(assetPath(`assets/${asset}`), 'utf8');
   const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   javascript = javascript.replaceAll(`assets/${asset}`, dataUri);
